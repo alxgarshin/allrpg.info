@@ -8,16 +8,16 @@
     "packages": [
         {
             "name": "alxgarshin/fraym",
-            "version": "v0.11.4",
+            "version": "v0.11.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/alxgarshin/fraym.git",
-                "reference": "df336763c01fbdb6f7b4d8e82df0d5f83e32f6bb"
+                "reference": "058f1d0ff46718b110026b73ec2234329cd5782a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/alxgarshin/fraym/zipball/df336763c01fbdb6f7b4d8e82df0d5f83e32f6bb",
-                "reference": "df336763c01fbdb6f7b4d8e82df0d5f83e32f6bb",
+                "url": "https://api.github.com/repos/alxgarshin/fraym/zipball/058f1d0ff46718b110026b73ec2234329cd5782a",
+                "reference": "058f1d0ff46718b110026b73ec2234329cd5782a",
                 "shasum": ""
             },
             "require": {
@@ -68,9 +68,9 @@
             ],
             "support": {
                 "issues": "https://github.com/alxgarshin/fraym/issues",
-                "source": "https://github.com/alxgarshin/fraym/tree/v0.11.4"
+                "source": "https://github.com/alxgarshin/fraym/tree/v0.11.6"
             },
-            "time": "2026-09-13T01:17:48+00:00"
+            "time": "2026-12-22T19:12:22+00:00"
         },
         {
             "name": "brick/math",

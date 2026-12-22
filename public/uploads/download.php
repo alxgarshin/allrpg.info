@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This file is part of the Fraym package.
  *
@@ -9,122 +11,60 @@
  * file that was distributed with this source code.
  */
 
-use Fraym\Enum\OperandEnum;
+use Fraym\Helper\UploadHelper;
 use WideImage\WideImage;
 
 require_once __DIR__ . '/../fraym.php';
 
-$path = basename($_GET['path']);
-$name = $_GET['name'] ?? false;
+$path = is_string($_GET['path'] ?? null) ? basename($_GET['path']) : '';
+$name = is_string($_GET['name'] ?? null) ? $_GET['name'] : '';
 $thumbnail = $_GET['thumbnail'] ?? false;
 
-if ($name && !preg_match('#\.(php)$#i', $name)) {
-    $filePath = $path . '/' . $name;
+$filePath = UploadHelper::getFilePath($path, $name);
+$uploadData = UploadHelper::getUploadData($path);
 
-    if (file_exists($filePath)) {
-        if ($thumbnail == 'true') {
-            $fname = $path . '/thumbnail/' . $name . '.webp';
+if (is_null($filePath) || !UploadHelper::checkViewAccess($uploadData, $name)) {
+    http_response_code(404);
+    exit;
+}
 
-            if (!file_exists($fname)) {
-                $width = 200;
-                $height = 200;
+if ($thumbnail === 'true') {
+    $thumbnailDirectory = dirname($filePath) . '/thumbnail';
+    $fname = $thumbnailDirectory . '/' . $name . '.webp';
 
-                foreach ($_ENV['UPLOADS'] as $uploadData) {
-                    if ($uploadData['path'] === $path . '/' && isset($uploadData['thumbwidth']) && isset($uploadData['thumbheight'])) {
-                        $width = $uploadData['thumbwidth'];
-                        $height = $uploadData['thumbheight'];
-                        break;
-                    }
-                }
+    if (!file_exists($fname)) {
+        $hasThumbnailSize = isset($uploadData['thumbwidth'], $uploadData['thumbheight']);
 
-                WideImage::load($filePath)->resize($width, $height)->saveToFile(
-                    INNER_PATH . 'public' . $_ENV['UPLOADS_PATH'] . $path . '/thumbnail/' . $name . '.webp'
-                );
-            }
-
-            $fp = fopen($fname, 'rb');
-            header("Content-Type: image/webp");
-            header("Content-Length: " . filesize($fname));
-            fpassthru($fp);
-            exit;
+        if (!is_dir($thumbnailDirectory)) {
+            mkdir($thumbnailDirectory, 0o755);
         }
 
-        $result = DB->query(
-            "SELECT * FROM library WHERE path LIKE :pathValue AND path NOT LIKE '%{external:%'",
-            [
-                ['pathValue', '%' . $name . '%'],
-            ],
-            true
-        );
+        WideImage::load($filePath)->resize(
+            $hasThumbnailSize ? $uploadData['thumbwidth'] : 200,
+            $hasThumbnailSize ? $uploadData['thumbheight'] : 200,
+        )->saveToFile($fname);
+    }
 
-        $field = null;
+    header("Content-Type: image/webp");
+    header("Content-Length: " . filesize($fname));
+    readfile($fname);
+    exit;
+}
 
-        if (!$result) {
-            $result = DB->select(
-                'conversation_message',
-                [
-                    ['attachments', '%' . $name . '%', [OperandEnum::LIKE]]
-                ],
-                true
-            );
+$downloadedFileName = $name;
+$fileRecord = is_null($uploadData) ? null : UploadHelper::findFileRecord($uploadData, $name);
 
-            if (!$result) {
-                $table = null;
+if ($fileRecord) {
+    preg_match_all('#{([^:]+):([^}]+)}#', (string) $fileRecord[$uploadData['columnname']], $matches);
 
-                foreach ($_ENV['UPLOADS'] as $uploadData) {
-                    if ($uploadData['path'] === $path . '/') {
-                        $field = $uploadData['columnname'];
-                        $table = $uploadData['tablename'];
-                        break;
-                    }
-                }
-
-                if ($field && $table) {
-                    if (is_array($table)) {
-                        foreach ($table as $individualTable) {
-                            $result = DB->select(
-                                $individualTable,
-                                [
-                                    [$field, '%' . $name . '%', [OperandEnum::LIKE]]
-                                ],
-                                true
-                            );
-
-                            if ($result) {
-                                break;
-                            }
-                        }
-                    } else {
-                        $result = DB->select(
-                            $table,
-                            [
-                                [$field, '%' . $name . '%', [OperandEnum::LIKE]]
-                            ],
-                            true
-                        );
-                    }
-                }
-            }
+    foreach ($matches[1] as $key => $value) {
+        if ($name === $matches[2][$key]) {
+            $downloadedFileName = $value;
         }
-
-        $downloadedFileName = $name;
-
-        if ($result && ($result[$field] ?? false)) {
-            preg_match_all('#{([^:]+):([^}]+)}#', $result[$field], $matches);
-
-            foreach ($matches[1] as $key => $value) {
-                if ($name === $matches[2][$key]) {
-                    $downloadedFileName = $value;
-                }
-            }
-        }
-
-        header("Content-Disposition: attachment; filename=\"" . $downloadedFileName . "\"");
-        header("Content-Length: " . filesize($filePath));
-        header("Content-Type: application/octet-stream;");
-        readfile($filePath);
-        exit;
     }
 }
 
-header('Location: /Error404/');
+header("Content-Disposition: attachment; filename=\"" . $downloadedFileName . "\"");
+header("Content-Length: " . filesize($filePath));
+header("Content-Type: application/octet-stream;");
+readfile($filePath);
