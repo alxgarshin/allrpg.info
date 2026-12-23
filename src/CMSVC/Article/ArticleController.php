@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\CMSVC\Article;
 
-use App\CMSVC\ArticlesEdit\ArticlesEditModel;
 use App\Helper\DesignHelper;
 use Fraym\BaseObject\{BaseController, CMSVC};
+use Fraym\Enum\EscapeModeEnum;
 use Fraym\Helper\DataHelper;
 use Fraym\Interface\Response;
 
 #[CMSVC(
-    model: ArticlesEditModel::class,
+    controller: ArticleController::class,
 )]
 class ArticleController extends BaseController
 {
@@ -31,6 +31,10 @@ class ArticleController extends BaseController
             ],
             oneResult: true,
         );
+
+        if (!$section_data) {
+            return null;
+        }
 
         if (($section_data['parent'] ?? false) > 0) {
             $parent_data = $section_data;
@@ -153,7 +157,7 @@ class ArticleController extends BaseController
                 if (is_null($section_page_data['content']) && !empty($section_page_data['attachments'])) {
                     $RESPONSE_DATA .= '<li class="none"><a href="' . ABSOLUTE_PATH . '/' . $section_page_data['attachments'] . '/">' . $section_page_data['name'] . '</a></li>';
                 } else {
-                    $RESPONSE_DATA .= '<li class="none' . ($section_page_data['id'] === $page_data['id'] ? ' selected' : '') . '"><a href="' . ABSOLUTE_PATH . $kind . '/' . $section_page_data['id'] . '/">' . $section_page_data['name'] . '</a></li>';
+                    $RESPONSE_DATA .= '<li class="none' . ($section_page_data['id'] === $page_data['id'] ? ' selected' : '') . '"><a href="' . ABSOLUTE_PATH . '/' . $kind . '/' . $section_page_data['id'] . '/">' . $section_page_data['name'] . '</a></li>';
                 }
             }
 
@@ -170,15 +174,10 @@ class ArticleController extends BaseController
                 $RESPONSE_DATA .= '<div class="article_author">' . $LOCALE['authors'] . ': ' . $page_data['author'] . '</div>';
             }
 
-            if ($page_data['tags'] !== '' && $page_data['tags'] !== '-') {
-                $RESPONSE_DATA .= '<div class="article_tags">' . $LOCALE['tags'] . ': ';
-                $tags = DataHelper::multiselectToArray($page_data['tags']);
+            $tags = array_filter(DataHelper::multiselectToArray($page_data['tags']));
 
-                foreach ($tags as $key => $value) {
-                    if ($value === '') {
-                        unset($tags[$key]);
-                    }
-                }
+            if ($tags) {
+                $RESPONSE_DATA .= '<div class="article_tags">' . $LOCALE['tags'] . ': ';
                 $tag_result = [];
                 $tags_data = DB->select(
                     tableName: 'tag',
@@ -196,7 +195,7 @@ class ArticleController extends BaseController
                 $RESPONSE_DATA .= implode(', ', $tag_result);
                 $RESPONSE_DATA .= '</div>';
             }
-            $text = preg_replace('# alt=""#', '', DataHelper::escapeOutput($page_data['content']));
+            $text = preg_replace('# alt=""#', '', DataHelper::escapeOutput($page_data['content'], EscapeModeEnum::plainHTML));
             $text = preg_replace('# title="[^"]+"#', '', $text);
             $text = preg_replace('#font-size:\s*15.6px;*#', '', $text);
             $RESPONSE_DATA .= '<div class="article_content">' . $text . '</div>';

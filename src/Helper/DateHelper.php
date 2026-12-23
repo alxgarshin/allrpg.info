@@ -270,7 +270,7 @@ abstract class DateHelper extends \Fraym\Helper\DateHelper
             if (date('Y', $newsDateBase) !== date('Y')) {
                 $newsDate .= date('Y', $newsDateBase) . ' ';
             }
-            $newsDate .= date('H:m', $newsDateBase);
+            $newsDate .= date('H:i', $newsDateBase);
             $result['range'] = false;
         }
         $result['date'] = $newsDate;
