@@ -13,20 +13,39 @@
     "remind": "Remind",
     "input_your_email": "Enter your Email",
     "do_remind": "Remind",
+    "new_password": "New password",
+    "new_password_repeat": "Repeat the password",
+    "save_new_password": "Save password",
     "messages": {
-      "remind_message": ",\r\nYou have asked to remind your password at %s.\r\nYour login: your email.\r\nYour new password: %s",
-      "remind_subject": "Resetting password on the website",
-      "new_pass_sent": "A letter with a new password has been sent to your email.",
-      "error_while_sending": "There were problems on the server while sending a letter.",
-      "no_email_found_in_db": "Requested email does not exist in the database.",
+      "reset_link_subject": "Changing your password at «%s»",
+      "reset_link_text": "Hello!<br><br>We received a request to change the password of your account at «%s».<br><br>To set a new password, open this link: <a href=\"%s\">%s</a><br><br>The link is valid for one hour and works once. If you did not request this, just ignore this message: your password stays the same.",
+      "reset_link_sent": "If this email is registered, a letter with a link to change the password will be sent to it.",
+      "reset_link_bad": "The link is invalid or has expired. Please request a new one.",
+      "too_many_remind_requests": "Too many requests. Try again later.",
+      "password_wrong_length": "The password must be %d to %d characters long.",
+      "passwords_do_not_match": "The passwords do not match.",
+      "password_changed": "Password changed. Log in with the new one.",
       "need_to_login_or_register_for_that": "You have to register or login, you will be transferred to the page needed after that."
     }
   },
   "fraym_actions": {
     "remind": {
-      "description": "Send a new password to the given email address. The password is generated anew and the previous one stops working. The request is protected by a form check token.",
+      "description": "Send a link for changing the password to the given address. The link is valid for an hour and works once; the old password keeps working until it is changed. Requires the pre-auth CSRF token; the response is the same for any address, requests are rate limited.",
       "params": {
         "em": "Email address given in the profile"
+      }
+    },
+    "reset_password": {
+      "description": "Open the new password page from the emailed link. The token is stored in a cookie, followed by a redirect to an address without it.",
+      "params": {
+        "reset_token": "Token from the emailed link"
+      }
+    },
+    "save_new_password": {
+      "description": "Save the new password. Requires the cookie with the emailed token and the pre-auth CSRF token. All refresh tokens of the user are revoked.",
+      "params": {
+        "new_password": "New password",
+        "new_password_repeat": "New password once more"
       }
     },
     "api_token": {

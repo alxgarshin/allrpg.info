@@ -65,4 +65,30 @@ class LoginView extends BaseView
 
         return $this->asHtml($RESPONSE_DATA, $PAGETITLE);
     }
+
+    public function resetPasswordForm(): ?Response
+    {
+        $LOCALE = $this->LOCALE;
+
+        $RESPONSE_DATA = '<div class="maincontent_data kind_' . KIND . '">
+<div class="mainpage_login">
+<div id="login_choices">
+<div class="text">' . $LOCALE['new_password'] . '</div>
+<form action="' . ABSOLUTE_PATH . '/login/" method="POST" enctype="multipart/form-data" id="new_password_form">
+<input type="hidden" name="action" value="save_new_password">
+<input type="hidden" name="' . AuthHelper::PRE_AUTH_CSRF_COOKIE . '" value="' . AuthHelper::generatePreAuthCsrfToken() . '">
+<label for="new_password">' . $LOCALE['new_password'] . '</label>
+<input type="password" name="new_password" id="new_password" autocomplete="new-password">
+<label for="new_password_repeat">' . $LOCALE['new_password_repeat'] . '</label>
+<input type="password" name="new_password_repeat" id="new_password_repeat" autocomplete="new-password">
+<div class="buttons">
+    <button class="main" id="btn_save_new_password">' . $LOCALE['save_new_password'] . '</button>
+</div>
+</form>
+</div>
+</div>
+</div>';
+
+        return $this->asHtml($RESPONSE_DATA, $LOCALE['new_password']);
+    }
 }

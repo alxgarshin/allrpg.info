@@ -13,20 +13,39 @@
     "remind": "Recordar",
     "input_your_email": "Ingresa tu correo electrónico",
     "do_remind": "Recordar",
+    "new_password": "Contraseña nueva",
+    "new_password_repeat": "Repite la contraseña",
+    "save_new_password": "Guardar contraseña",
     "messages": {
-      "remind_message": ",\r\nSolicitaste que te recordáramos tu contraseña en %s.\r\nTu nombre de usuario: tu correo electrónico.\r\nTu nueva contraseña: %s",
-      "remind_subject": "Restableciendo contraseña en el sitio web",
-      "new_pass_sent": "Se ha enviado un correo electrónico con una nueva contraseña a su correo electrónico.",
-      "error_while_sending": "Hubo problemas en el servidor al enviar el correo electrónico.",
-      "no_email_found_in_db": "El correo electrónico solicitado no existe en la base de datos.",
+      "reset_link_subject": "Cambiar la contraseña en «%s»",
+      "reset_link_text": "¡Buen día!<br><br>Recibimos una solicitud para cambiar la contraseña de tu cuenta en «%s».<br><br>Para elegir una contraseña nueva, abre este enlace: <a href=\"%s\">%s</a><br><br>El enlace vence en una hora y funciona una sola vez. Si no lo solicitaste, ignora este mensaje: tu contraseña sigue siendo la misma.",
+      "reset_link_sent": "Si hay una cuenta con ese correo, te enviamos un enlace para cambiar la contraseña.",
+      "reset_link_bad": "El enlace no es válido o ya venció. Solicita uno nuevo.",
+      "too_many_remind_requests": "Demasiadas solicitudes. Inténtalo de nuevo más tarde.",
+      "password_wrong_length": "La contraseña tiene que tener entre %d y %d caracteres.",
+      "passwords_do_not_match": "Las contraseñas no coinciden.",
+      "password_changed": "La contraseña ha cambiado. Ingresa con la nueva.",
       "need_to_login_or_register_for_that": "Debe registrarse o iniciar sesión. Después, será redirigido a la página correspondiente."
     }
   },
   "fraym_actions": {
     "remind": {
-      "description": "Enviar una contraseña nueva a la dirección de correo indicada. La contraseña se genera de nuevo y la anterior deja de funcionar. La petición está protegida por un token de verificación del formulario.",
+      "description": "Enviar a la dirección indicada un enlace para cambiar la contraseña. El enlace vence en una hora y funciona una sola vez; la contraseña anterior sirve hasta que se cambie. Requiere el token CSRF de preautenticación; la respuesta es igual para cualquier dirección y las solicitudes están limitadas en frecuencia.",
       "params": {
         "em": "Dirección de correo indicada en el perfil"
+      }
+    },
+    "reset_password": {
+      "description": "Abrir la página de contraseña nueva con el enlace del correo. El token se guarda en una cookie y se redirige a una dirección sin él.",
+      "params": {
+        "reset_token": "Token del enlace recibido por correo"
+      }
+    },
+    "save_new_password": {
+      "description": "Guardar la contraseña nueva. Requiere la cookie con el token del correo y el token CSRF de preautenticación. Se revocan todos los refresh tokens del usuario.",
+      "params": {
+        "new_password": "Contraseña nueva",
+        "new_password_repeat": "Contraseña nueva otra vez"
       }
     },
     "api_token": {

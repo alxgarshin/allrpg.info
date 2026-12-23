@@ -11,7 +11,7 @@ use App\CMSVC\Task\TaskService;
 use App\Helper\{DesignHelper, FileHelper, MessageHelper, RightsHelper, UniversalHelper};
 use Fraym\BaseObject\{BaseService, Controller};
 use Fraym\Enum\OperandEnum;
-use Fraym\Helper\{AuthHelper, CMSVCHelper, CookieHelper, DataHelper, EmailHelper, LocaleHelper};
+use Fraym\Helper\{CMSVCHelper, CookieHelper, DataHelper, EmailHelper, LocaleHelper};
 use Identicon\Identicon;
 
 /** @extends BaseService<UserModel> */
@@ -2333,69 +2333,6 @@ class UserService extends BaseService
         }
 
         return $this->allConversationsIds;
-    }
-
-    /** Вспомнить пароль */
-    public function remindPassword(string $userEmail): array
-    {
-        $LOCALE = LocaleHelper::getLocale(['login', 'global', 'messages']);
-
-        $userData = DB->select('user', ['em' => $userEmail], true, ['id']);
-
-        if ($userEmail !== '' && $userData['id'] !== '') {
-            $pass = '';
-            $salt = 'abcdefghijklmnopqrstuvwxyz123456789';
-            srand((int) ((float) microtime() * 1000000));
-            $i = 0;
-
-            while ($i <= 7) {
-                $num = rand() % 35;
-                $tmp = mb_substr($salt, $num, 1);
-                $pass .= $tmp;
-                ++$i;
-            }
-
-            DB->update(
-                tableName: 'user',
-                data: [
-                    'password_hashed' => AuthHelper::hashPassword($pass),
-                ],
-                criteria: [
-                    'id' => $userData['id'],
-                ],
-            );
-
-            $myname = str_replace(['http://', '/'], '', ABSOLUTE_PATH);
-            $contactemail = $userEmail;
-
-            $message = $userData['fio'] . sprintf(
-                $LOCALE['remind_message'],
-                $myname,
-                $pass,
-            );
-            $subject = $LOCALE['remind_subject'] . ' ' . $myname;
-
-            if (EmailHelper::sendMail($myname, '', $contactemail, $subject, $message)) {
-                $returnArr = [
-                    'response' => 'success',
-                    'response_text' => $LOCALE['new_pass_sent'],
-                ];
-            } else {
-                $returnArr = [
-                    'response' => 'error',
-                    'response_error_code' => 'error_while_sending',
-                    'response_text' => $LOCALE['error_while_sending'],
-                ];
-            }
-        } else {
-            $returnArr = [
-                'response' => 'error',
-                'response_error_code' => 'no_email_found_in_db',
-                'response_text' => $LOCALE['no_email_found_in_db'],
-            ];
-        }
-
-        return $returnArr;
     }
 
     /** Обновить капчу */
