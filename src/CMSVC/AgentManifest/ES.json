@@ -27,13 +27,15 @@
   "errors": {
     "validation_failed": "Los datos no pasaron la validación. Los nombres de los campos problemáticos están en la clave fields; corrígelos y repite la petición.",
     "unauthorized": "No hay una autorización válida. Obtén un token o renuévalo con el refresh_token.",
+    "payment_required": "Se agotó el límite gratuito. Las condiciones de pago están en la respuesta; sin pago, repite la petición más tarde.",
     "forbidden": "No hay permisos para esta acción. Repetir no ayudará.",
     "not_found": "No se encontró el módulo, el objeto o la acción.",
     "wrong_action": "El módulo no tiene esa acción. Consulta la lista actions en el detalle del módulo.",
     "wrong_data_format": "Los datos no vienen en el formato que espera el framework. Lo más frecuente es un valor sin índice de objeto: debe ser name[0], no name.",
     "duplicate": "Ese registro ya existe. Se bloqueó el guardado repetido.",
     "rate_limited": "Demasiadas peticiones. Espera tantos segundos como indique la cabecera Retry-After.",
-    "internal_error": "Error del lado del servidor. La petición puede repetirse más tarde."
+    "internal_error": "Error del lado del servidor. La petición puede repetirse más tarde.",
+    "service_unavailable": "El servicio no está disponible por el momento. Repite la petición después de los segundos que indique la cabecera Retry-After."
   },
   "crud": {
     "list": "La lista de objetos del módulo.",

@@ -7,7 +7,7 @@ namespace App\CMSVC\Register;
 use App\CMSVC\User\UserService;
 use App\Helper\{DateHelper, UniversalHelper};
 use Fraym\BaseObject\{BaseModel, BaseService, Controller, DependencyInjection};
-use Fraym\Entity\{PostCreate, PreCreate};
+use Fraym\Entity\{PostCreate, PreCreate, RightsRestrict};
 use Fraym\Helper\{AuthHelper, DataHelper, ResponseHelper};
 
 #[PreCreate]
@@ -124,9 +124,9 @@ class RegisterService extends BaseService
         }
     }
 
-    public function checkRightsRestrict(): string
+    public function checkRightsRestrict(): RightsRestrict
     {
-        return 'id=' . CURRENT_USER->id();
+        return new RightsRestrict('id = :current_user_id', ['current_user_id' => CURRENT_USER->id()]);
     }
 
     public function postModelInit(BaseModel $model): BaseModel

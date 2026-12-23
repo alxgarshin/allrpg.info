@@ -27,13 +27,15 @@
   "errors": {
     "validation_failed": "The data failed validation. The offending field names are in the fields key; fix them and repeat the request.",
     "unauthorized": "There is no valid authorisation. Obtain a token or refresh it with the refresh_token.",
+    "payment_required": "The free limit is used up. The payment terms are in the response; without payment, repeat the request later.",
     "forbidden": "This action is not permitted. Repeating will not help.",
     "not_found": "The module, object or action was not found.",
     "wrong_action": "The module has no such action. Check the actions list in the module details.",
     "wrong_data_format": "The data is not in the format the framework expects. Most often this is a value without an object index: it must be name[0], not name.",
     "duplicate": "Such a record already exists. Repeated saving was blocked.",
     "rate_limited": "Too many requests. Wait as many seconds as the Retry-After header says.",
-    "internal_error": "A server-side error. The request may be repeated later."
+    "internal_error": "A server-side error. The request may be repeated later.",
+    "service_unavailable": "The service is temporarily unavailable. Repeat the request after as many seconds as the Retry-After header says."
   },
   "crud": {
     "list": "The list of the module's objects.",
