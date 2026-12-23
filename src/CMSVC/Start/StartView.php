@@ -450,7 +450,7 @@ class StartView extends BaseView
                 <a href="' . ABSOLUTE_PATH . '/report/' . $reportData['report_id'] . '/" class="mainpage_block_body_item_avatar" style="'
                 . DesignHelper::getCssBackgroundImage($userService->photoUrl($userModel, true)) . '"><div class="mainpage_block_body_item_avatar_counter">'
                 . $reportData['rating'] . '</div></a>
-                <a href="' . ABSOLUTE_PATH . '/report/' . $reportData['report_id'] . '/" class="mainpage_block_body_item_name">' . ($reportData['report_name'] !== '' ? $reportData['report_name'] : '<i>' . $LOCALE['publication_no_name'] . '</i>') . '</a>
+                <a href="' . ABSOLUTE_PATH . '/report/' . $reportData['report_id'] . '/" class="mainpage_block_body_item_name">' . (trim((string) $reportData['report_name']) !== '' ? $reportData['report_name'] : '<i>' . $LOCALE['publication_no_name'] . '</i>') . '</a>
                 <a class="mainpage_block_body_additional inverted" href="' . ABSOLUTE_PATH . '/calendar_event/' . $reportData['event_id'] . '/">' . $reportData['event_name'] . '</a>
             </div>';
             ++$i;
